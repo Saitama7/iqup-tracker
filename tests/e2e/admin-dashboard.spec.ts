@@ -229,9 +229,8 @@ test('realtime: a lesson gets confirmed → «Не подтверждено» dr
   // А1 runs ensure_lessons(today + 8 weeks) on open and refetches when rows were added: with the
   // clock pinned months ahead that adds lessons of the pinned month *after* «before» was read
   // (4 → 6, then «3» never comes). Generate them first, so the page's call creates nothing.
-  const { error: horizonError } = await (await asAdmin()).rpc('ensure_lessons', {
-    p_until: isoPlus(today, 56),
-  })
+  const admin = await asAdmin()
+  const { error: horizonError } = await admin.rpc('ensure_lessons', { p_until: isoPlus(today, 56) })
   if (horizonError) throw horizonError
 
   try {
