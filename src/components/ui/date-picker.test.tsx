@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, configure, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { DateInput, DatePickerButton, MonthPickerButton, yearRange } from './date-picker'
@@ -31,6 +31,10 @@ function dayButton(root: HTMLElement, n: string): HTMLElement {
   if (!button) throw new Error(`no day ${n}`)
   return button
 }
+
+// The sheet and the popover mount through a portal after an effect; under the load of the whole
+// suite a second is not always enough for `findByRole('dialog')` (#80 п.11).
+configure({ asyncUtilTimeout: 5_000 })
 
 describe('DateInput (#62)', () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from '@playwright/test'
+import { test as base } from '@playwright/test'
 import { localSupabase } from '../../../scripts/local-supabase'
 
 // Readers–writer lock on lesson counts other specs pin to the seed (И20, #27). payroll.spec sums the
@@ -85,24 +85,42 @@ async function acquireRead() {
   return () => rm(mine, { force: true })
 }
 
+export type SeedLockMode = 'read' | 'write' | 'none'
+
 /**
- * Every test of the calling file holds the seed lock: `read` — the test checks the seed's sums,
- * `write` — it changes them for a while. Time spent waiting is added to the test's timeout.
+ * `test` with the seed lock as an auto fixture: `test.use({ seedLock: 'read' })` — the file's tests
+ * check the seed's sums, `'write'` — they change them for a while. Time spent waiting is added to the
+ * test's timeout.
+ *
+ * A fixture, not `beforeEach`/`afterEach` (#140): hooks of one file run in declaration order, so a
+ * lock taken in `lockSeed()` at the top of the file was released *before* the file's own
+ * `afterEach(wipe)` ran — for a moment the fixture group of Гульзат still existed while another
+ * worker, already holding the lock, counted her groups. Fixture teardown runs after every afterEach
+ * hook, so the lock now outlives the cleanup.
  */
-export function lockSeed(mode: 'read' | 'write') {
-  let release: (() => Promise<void>) | undefined
-  // eslint-disable-next-line no-empty-pattern -- Playwright wants a destructured fixtures argument
-  test.beforeEach(async ({}, testInfo) => {
-    await mkdir(dir, { recursive: true })
-    // the hook shares the test's timeout: lift it while waiting, then give the test its own back
-    const original = testInfo.timeout
-    testInfo.setTimeout(0)
-    const started = Date.now()
-    release = await (mode === 'write' ? acquireWrite() : acquireRead())
-    testInfo.setTimeout(original + (Date.now() - started))
-  })
-  test.afterEach(async () => {
-    await release?.()
-    release = undefined
-  })
-}
+// eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- Playwright's type of a fixture without a value
+export const test = base.extend<{ seedLock: SeedLockMode; seedLockHeld: void }>({
+  seedLock: ['none', { option: true }],
+  seedLockHeld: [
+    // `run` is Playwright's `use` — named so that react-hooks does not take it for the React hook
+    async ({ seedLock }, run, testInfo) => {
+      if (seedLock === 'none') {
+        await run()
+        return
+      }
+      await mkdir(dir, { recursive: true })
+      // the fixture shares the test's timeout: lift it while waiting, then give the test its own back
+      const original = testInfo.timeout
+      testInfo.setTimeout(0)
+      const started = Date.now()
+      const release = await (seedLock === 'write' ? acquireWrite() : acquireRead())
+      testInfo.setTimeout(original + (Date.now() - started))
+      try {
+        await run()
+      } finally {
+        await release()
+      }
+    },
+    { auto: true },
+  ],
+})

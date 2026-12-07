@@ -1,6 +1,6 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { GULZAT, KANYKEI, login, switchUser } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import {
   cleanup,
   holdLessons,
@@ -16,7 +16,7 @@ import {
 // Every project works on its own groups and pupils (names carry the viewport width).
 
 // September lessons of new groups change the months other specs count (И23).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

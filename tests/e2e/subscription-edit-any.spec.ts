@@ -1,13 +1,13 @@
-import { expect as baseExpect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect as baseExpect, type Page, type TestInfo } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { cleanup, makeGroup, service, teacherId } from './support/undo-fixtures'
 
 // #124 · «Изменить абонемент» — any live package of the enrollment, the newest by default. As Гусев
 // Артём on prod (03.11): an old package 20 ур · 7 400 (really 16 · 5 920, its 5 920 paid) and a new
 // paid 16 · 5 920. The old one is picked and fixed to 16 · 5 920 → nothing is owed on it any more.
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 test.slow()
 const expect = baseExpect.configure({ timeout: 30_000 })

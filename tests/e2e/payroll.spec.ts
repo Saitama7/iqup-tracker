@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { AIGERIM, GULZAT, KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 // Needs the local stack + `pnpm seed:users`. Seed: September 2026 is held for every group
 // (Гульзат: 52 lessons, 318 student-lessons = 38 160 сом; all five teachers — 53 171 сом with «Байхан» 8 × 450, К11, and Сайкал 10 × 202,5, К13),
@@ -11,7 +11,7 @@ const NOW = '2026-10-08T14:24:00+06:00'
 
 test.use({ serviceWorkers: 'block' })
 // Other specs hold lessons in these months for a while — wait for them (#27).
-lockSeed('read')
+test.use({ seedLock: 'read' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 

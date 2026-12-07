@@ -1,17 +1,17 @@
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
 import { holidayDays } from './support/db'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 // #100: a group on Saturdays and Sundays at 15:00 for 1,5 hours — «Длительность, мин» in «Новая
 // группа» wins over the tariff's 60; «Изменить группу» → «Длительность занятий» from a date moves only
 // the planned lessons from it. Needs the local stack + `pnpm seed:users`.
 
 // The new group's lessons change the months other specs count for a while (#27).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

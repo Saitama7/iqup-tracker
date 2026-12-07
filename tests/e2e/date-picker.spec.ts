@@ -1,15 +1,15 @@
 /// <reference lib="dom" />
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 // #62: calendar in the period titles and in the ДД.ММ.ГГГГ fields. The clock is pinned to
 // Thursday 8 October 14:24 (as admin-dashboard.spec.ts); the group test makes its own group.
 test.use({ serviceWorkers: 'block' })
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 const size = (page: Page) => (isDesktop(page) ? 1280 : 390)

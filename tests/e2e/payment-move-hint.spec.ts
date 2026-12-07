@@ -1,6 +1,6 @@
-import { expect as baseExpect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect as baseExpect, type Page, type TestInfo } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import {
   asAdmin,
   cleanup,
@@ -16,7 +16,7 @@ import {
 // the debt on the student card. Needs the local stack + `pnpm seed:users`.
 
 // September lessons of a new group change the months other specs count (И23).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 test.slow()
 const expect = baseExpect.configure({ timeout: 15_000 })

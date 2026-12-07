@@ -1,12 +1,12 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { GULZAT, KANYKEI, login, switchUser } from './support/auth'
 import { bishkekToday, isoPlus } from './support/db'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { cleanup, makeEnrollment, makeGroup, service, teacherId } from './support/undo-fixtures'
 
 // #84: the admin sets «Заморозка» before the lesson («Предупредил о пропуске»), the teacher sees it
 // prefilled and confirms; «Заморозка» is not paid, «Не был» is (Мой месяц).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

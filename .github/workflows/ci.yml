@@ -3,6 +3,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # extra runs of a branch by hand (`gh workflow run CI --ref <branch>`) — flake checks, #140
+  workflow_dispatch:
 jobs:
   web:
     runs-on: ubuntu-latest

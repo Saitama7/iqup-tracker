@@ -1,6 +1,6 @@
-import { expect as baseExpect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect as baseExpect, type Page, type TestInfo } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import {
   cleanup,
   holdLessons,
@@ -21,7 +21,7 @@ import {
 test.use({ serviceWorkers: 'block' })
 test.slow()
 // the held lesson moves September's payroll — the specs pinning it wait (#27)
-lockSeed('write')
+test.use({ seedLock: 'write' })
 const expect = baseExpect.configure({ timeout: 30_000 })
 
 const isDesktop = (testInfo: TestInfo) => testInfo.project.name === 'webkit-desktop'

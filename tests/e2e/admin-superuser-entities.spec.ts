@@ -1,7 +1,7 @@
-import { expect, test, type TestInfo } from '@playwright/test'
+import { expect, type TestInfo } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
 import { bishkekToday, monthEnd } from './support/db'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import {
   cleanup,
   holdLessons,
@@ -15,7 +15,7 @@ import {
 // without money), student (deleted without payments). Own group of Гульзат from 1 October; a held
 // lesson moves her October payroll, hence the write lock.
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

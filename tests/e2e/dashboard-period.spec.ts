@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { asAdmin, service } from './support/undo-fixtures'
 
 // #136: А1 card «… · ЗП» reads payroll_periods. The browser is on 8 October (И15 → September);
@@ -8,7 +8,7 @@ import { asAdmin, service } from './support/undo-fixtures'
 const NOW = '2026-10-08T14:24:00+06:00'
 const SEPTEMBER = '2026-09-01'
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900

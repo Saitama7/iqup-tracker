@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type TestInfo } from '@playwright/test'
+import { expect, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import { phoneToEmail } from '../../supabase/functions/_shared/phone'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { GULZAT, KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import {
   cleanup,
   holdLessons,
@@ -18,7 +18,7 @@ import {
 // correction request. Own group of Гульзат from 1 October; a held October lesson moves her month
 // while the spec runs, hence the write lock.
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

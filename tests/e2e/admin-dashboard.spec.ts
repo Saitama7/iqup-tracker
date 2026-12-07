@@ -1,11 +1,12 @@
 /// <reference lib="dom" />
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { bishkekToday, groupTeacher, holidayDays, isoPlus } from './support/db'
+import { asAdmin } from './support/undo-fixtures'
 
 // А1 / АМ1 / А2. Needs the local stack + `pnpm seed:users`. The browser clock is pinned to the
 // artboards' moment — Thursday 8 October, 14:24 — and server_now() answers the same instant
@@ -18,7 +19,7 @@ const CHEMISTRY = '00000000-0000-4000-b000-000000000008' // Эльмира, not 
 
 test.use({ serviceWorkers: 'block' })
 // «Не подтверждено» counts every teacher: wait for specs that add or remove lessons (#27).
-lockSeed('read')
+test.use({ seedLock: 'read' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 
@@ -224,6 +225,13 @@ test('realtime: a lesson gets confirmed → «Не подтверждено» dr
     .select('id')
     .single()
   if (error) throw error
+
+  // А1 runs ensure_lessons(today + 8 weeks) on open and refetches when rows were added: with the
+  // clock pinned months ahead that adds lessons of the pinned month *after* «before» was read
+  // (4 → 6, then «3» never comes). Generate them first, so the page's call creates nothing.
+  const admin = await asAdmin()
+  const { error: horizonError } = await admin.rpc('ensure_lessons', { p_until: isoPlus(today, 56) })
+  if (horizonError) throw horizonError
 
   try {
     await pinClock(page, `${today}T12:00:00+06:00`)

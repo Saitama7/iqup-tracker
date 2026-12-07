@@ -174,22 +174,6 @@ export function calcMonth(lessons: readonly PayLesson[], rates: readonly PayRate
   return { ...totals(paid), lessons: paid }
 }
 
-/**
- * Lessons per paid teacher: by lessons.teacher_id, never by the group's current teacher (0020) —
- * the same grouping as v_payroll_preview.
- */
-export function byTeacher<T extends { teacher_id: string }>(
-  lessons: readonly T[],
-): Map<string, T[]> {
-  const teachers = new Map<string, T[]>()
-  for (const l of lessons) {
-    const list = teachers.get(l.teacher_id)
-    if (list) list.push(l)
-    else teachers.set(l.teacher_id, [l])
-  }
-  return teachers
-}
-
 /** Totals of some of the paid lessons (a group, a list page) — rounded once, like the month. */
 export function totals(paid: readonly LessonPay[]): PayTotals {
   let minutes = 0

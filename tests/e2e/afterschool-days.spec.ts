@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
-import { devices, expect, test, type Page, type TestInfo } from '@playwright/test'
+import { devices, expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import { isoWeekday } from '../../src/features/afterschool/model'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, submitLogin, type Credentials } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { wipeFixtures } from './support/undo-fixtures'
 
 // #111 (К13) · продлёнка — пакет дней, on the phone (390) and the desktop (1280): the admin enrolls a
@@ -15,7 +15,7 @@ import { wipeFixtures } from './support/undo-fixtures'
 // group's past lessons change Нургуль's month while the spec runs — the seed lock.
 
 test.use({ serviceWorkers: 'block' })
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const NURGUL = { phone: '555 201 004', password: 'iqup-demo' }
 const SEED_AFTERSCHOOL = '00000000-0000-4000-b000-000000000005'

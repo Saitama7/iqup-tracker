@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { GULZAT, KANYKEI, login, switchUser } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { groupTeacher } from './support/db'
 
 // Needs the local stack + `pnpm seed:users`. Seed: Гульзат teaches 8 класс А and 8 класс Б (8 students
@@ -18,7 +18,7 @@ const GROUP_8A = '00000000-0000-4000-b000-000000000001'
 const GROUP_8B = '00000000-0000-4000-b000-000000000003'
 
 test.use({ serviceWorkers: 'block' })
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const shot = (testInfo: TestInfo, name: string) => testInfo.outputPath(`${name}.png`)
 const noTabBar = 'nav { visibility: hidden !important; }'

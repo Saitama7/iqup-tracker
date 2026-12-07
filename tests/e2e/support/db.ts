@@ -25,3 +25,9 @@ export const isoPlus = (iso: string, days: number) =>
 /** The last day of the month of `iso`. */
 export const monthEnd = (iso: string) =>
   new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), 0)).toISOString().slice(0, 10)
+
+/** `YYYY-MM-01` of the month `delta` months away from the month of `iso` (−1 — the previous one). */
+export const monthShift = (iso: string, delta: number) =>
+  new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + delta, 1))
+    .toISOString()
+    .slice(0, 10)

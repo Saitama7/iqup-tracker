@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Browser, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { GULZAT, KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 // #46 · Пробные занятия, the whole Ж1–Ж8 flow on the phone and on the desktop:
 // А11 «Записать на пробное» on Гульзат's lesson tomorrow → Гульзат sees it in «Завтра» (Ж3) →
@@ -15,7 +15,7 @@ import { lockSeed } from './support/seed-lock'
 
 test.use({ serviceWorkers: 'block' })
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const GULZAT_TEACHER = '00000000-0000-4000-a000-000000000001'
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
