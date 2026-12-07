@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
+import { bishkekToday, monthShift } from './support/db'
 import { test } from './support/seed-lock'
 import { asAdmin, service } from './support/undo-fixtures'
 
@@ -55,17 +56,20 @@ test('Б1: админ закрывает и снова открывает мес
 })
 
 test('Б1: админ меняет аванс с причиной — сумма и «К выплате» обновились', async ({ page }) => {
+  // issue_advance takes only the month of the issue date or a neighbour (И53): the previous month,
+  // whatever the run day — a literal October stopped working on 1 December
+  const month = monthShift(bishkekToday(), -1)
   const admin = await asAdmin()
   const { error } = await admin.rpc('issue_advance', {
     p_teacher_id: GULZAT_ID,
     p_amount: 777,
-    p_month: '2026-10-01',
+    p_month: month,
     p_comment: COMMENT,
   })
   if (error) throw error
 
   await login(page, KANYKEI)
-  await page.goto('/payroll?month=2026-10')
+  await page.goto(`/payroll?month=${month.slice(0, 7)}`)
   const row = page.getByTestId(`payroll-row-${GULZAT_ID}`)
   await expect(row).toBeVisible()
   if (isDesktop(page)) {

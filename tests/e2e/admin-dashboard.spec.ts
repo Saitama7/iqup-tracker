@@ -6,6 +6,7 @@ import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
 import { test } from './support/seed-lock'
 import { bishkekToday, groupTeacher, holidayDays, isoPlus } from './support/db'
+import { asAdmin } from './support/undo-fixtures'
 
 // А1 / АМ1 / А2. Needs the local stack + `pnpm seed:users`. The browser clock is pinned to the
 // artboards' moment — Thursday 8 October, 14:24 — and server_now() answers the same instant
@@ -224,6 +225,14 @@ test('realtime: a lesson gets confirmed → «Не подтверждено» dr
     .select('id')
     .single()
   if (error) throw error
+
+  // А1 runs ensure_lessons(today + 8 weeks) on open and refetches when rows were added: with the
+  // clock pinned months ahead that adds lessons of the pinned month *after* «before» was read
+  // (4 → 6, then «3» never comes). Generate them first, so the page's call creates nothing.
+  const { error: horizonError } = await (await asAdmin()).rpc('ensure_lessons', {
+    p_until: isoPlus(today, 56),
+  })
+  if (horizonError) throw horizonError
 
   try {
     await pinClock(page, `${today}T12:00:00+06:00`)
