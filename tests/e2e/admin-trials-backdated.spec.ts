@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 // #54 · Пробный задним числом: a former pupil came to Гульзат's lesson without a booking. The admin
 // books them on А11 with «Уже был(а)» on a lesson that already took place → the trial is marked
@@ -14,7 +14,7 @@ import { lockSeed } from './support/seed-lock'
 
 test.use({ serviceWorkers: 'block' })
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const GULZAT_TEACHER = '00000000-0000-4000-a000-000000000001'
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900

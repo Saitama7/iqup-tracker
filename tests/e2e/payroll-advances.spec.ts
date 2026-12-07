@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { localSupabase } from '../../scripts/local-supabase'
 import { AIGERIM, GULZAT, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 // #83 · advances: the accountant issues one on Б1 → «К выплате» goes down, the accrual stays →
 // the teacher sees it in «Мой месяц» → the accountant deletes it with a reason. Needs the local
@@ -13,7 +13,7 @@ const NOW = '2026-10-08T14:24:00+06:00'
 const GULZAT_ID = '00000000-0000-4000-a000-000000000001'
 
 // An advance in September changes the sums payroll.spec pins (И20, #27).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900

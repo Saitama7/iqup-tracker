@@ -1,6 +1,6 @@
-import { expect, test, type TestInfo } from '@playwright/test'
+import { expect, type TestInfo } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { service } from './support/undo-fixtures'
 
 // #94 «админ может всё» on А9 and А8: a past holiday, a tariff version, a subject, a user's name.
@@ -8,7 +8,7 @@ import { service } from './support/undo-fixtures'
 // The user scenario needs `supabase functions serve` (create-user), like admin-users.spec.
 
 // Tariff versions are global (a planned version of one project is the "next" one of the other).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const desktop = (testInfo: TestInfo) => testInfo.project.name === 'webkit-desktop'

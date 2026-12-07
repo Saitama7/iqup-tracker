@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import { phoneToEmail } from '../../supabase/functions/_shared/phone'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { AIGERIM, GULZAT, KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { groupTeacher } from './support/db'
 
 // А10 «Журнал изменений» (#45). Needs the local stack + `pnpm seed:users`. Each project works on its
@@ -16,7 +16,7 @@ import { groupTeacher } from './support/db'
 const GROUP_6 = '00000000-0000-4000-b000-000000000002'
 
 test.use({ serviceWorkers: 'block' })
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 type Db = SupabaseClient<Database>
 

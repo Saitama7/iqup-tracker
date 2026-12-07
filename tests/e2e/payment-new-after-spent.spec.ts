@@ -1,16 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import { createClient } from '@supabase/supabase-js'
-import { expect as baseExpect, test, type TestInfo } from '@playwright/test'
+import { expect as baseExpect, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import { phoneToEmail } from '../../supabase/functions/_shared/phone'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 
 test.use({ serviceWorkers: 'block' })
 test.slow()
 // the fixture adds held lessons to ОРТ — other specs must not see them
-lockSeed('write')
+test.use({ seedLock: 'write' })
 const expect = baseExpect.configure({ timeout: 15_000 })
 
 const ORT = '00000000-0000-4000-b000-000000000006'

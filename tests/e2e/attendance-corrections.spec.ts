@@ -1,6 +1,6 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { GULZAT, KANYKEI, login, switchUser } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import {
   cleanup,
   holdLessons,
@@ -15,7 +15,7 @@ import {
 // from 1 October (the seed's September is never touched). Needs the local stack + `pnpm seed:users`.
 
 // Held October lessons of a new group change Гульзат's month while the spec runs (И23).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { localSupabase } from '../../scripts/local-supabase'
 import type { Database } from '../../src/lib/supabase/types.gen'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { wipeFixtures } from './support/undo-fixtures'
 
 // #60: a group created with start 18.09 is moved back to 01.09 from «Изменить группу», its student's
@@ -11,7 +11,7 @@ import { wipeFixtures } from './support/undo-fixtures'
 // Needs the local stack + `pnpm seed:users`.
 
 // September lessons of a new group change the months other specs count for a while (И23).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 

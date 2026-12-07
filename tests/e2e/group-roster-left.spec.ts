@@ -1,6 +1,6 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { GULZAT, KANYKEI, login, switchUser } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { cleanup, makeEnrollment, makeGroup, service, teacherId } from './support/undo-fixtures'
 
 // #126 · А4 «Ученики» showed lessons_total − used («−8» with the money paid). Now debt / available,
@@ -8,7 +8,7 @@ import { cleanup, makeEnrollment, makeGroup, service, teacherId } from './suppor
 // seed's September is never touched). Needs the local stack + `pnpm seed:users`.
 
 // Held October lessons change Гульзат's month while the spec runs (И23).
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const size = (testInfo: TestInfo) => (testInfo.project.name === 'webkit-desktop' ? 1280 : 390)

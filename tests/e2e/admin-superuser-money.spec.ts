@@ -1,12 +1,12 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { KANYKEI, login } from './support/auth'
-import { lockSeed } from './support/seed-lock'
+import { test } from './support/seed-lock'
 import { asAdmin, service } from './support/undo-fixtures'
 
 // #94 «админ может всё»: close + reopen a month, edit an advance. Own data only: an empty past month
 // (August — the seed starts in September) and one advance that is deleted afterwards.
 
-lockSeed('write')
+test.use({ seedLock: 'write' })
 test.use({ serviceWorkers: 'block' })
 
 const GULZAT_ID = '00000000-0000-4000-a000-000000000001'

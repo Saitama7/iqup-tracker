@@ -6,6 +6,14 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Cloudflare Pages builds every branch as a preview with the same env as production, i.e. a
+// preview link would talk to the prod database (#80 п.12). Only `main` is deployed — any other
+// branch build stops here, so a preview URL never exists.
+const pagesBranch = process.env.CF_PAGES_BRANCH
+if (process.env.CF_PAGES && pagesBranch && pagesBranch !== 'main') {
+  throw new Error(`Preview-деплой ветки «${pagesBranch}» отключён: в прод идёт только main (#80)`)
+}
+
 export default defineConfig({
   plugins: [
     // Must run before react() so generated route tree is picked up.
