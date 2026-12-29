@@ -4,7 +4,7 @@
 -- a holiday cancels the planned lessons of its day (held stay), its removal brings them back.
 -- Dates are relative to today (the guards compare with bishkek_today()); rolled back.
 begin;
-select plan(41);
+select plan(47);
 
 -- ─── Fixtures (as postgres) ─────────────────────────────────────────────────
 -- users: …1 teacher, …3 admin, …4 accountant
@@ -238,8 +238,35 @@ select is(pg_temp.status((select future_day from d)), 'cancelled:holiday', 'its 
 select is(public.delete_holidays(array[(select gone_day from d)]), 1, 'removing a holiday generates its lesson');
 select is(pg_temp.status((select gone_day from d)), 'planned', 'the lesson of the former holiday is there');
 
+-- И98: a range of days at once
+select throws_like(
+  $$ select public.save_holiday_range('2031-03-05', '2031-03-01', 'Каникулы') $$,
+  '%holiday range is invalid%', 'the last day is not before the first'
+);
+select throws_like(
+  $$ select public.save_holiday_range('2031-03-01', '2031-06-01', 'Каникулы') $$,
+  '%longer than 62 days%', 'at most 62 days at once'
+);
+select throws_like(
+  $$ select public.save_holiday_range(public.bishkek_today() - 1, public.bishkek_today() + 1, 'Каникулы') $$,
+  '%reason is required%', 'a range that starts in the past needs a reason'
+);
+select lives_ok(
+  $$ select public.save_holiday_range('2031-03-01', '2031-03-05', 'Каникулы') $$,
+  'admin adds a range of future days without a reason'
+);
+select is(
+  (select count(*)::integer from public.holidays
+   where day between '2031-03-01' and '2031-03-05' and name = 'Каникулы'),
+  5, 'every day of the range is a holiday'
+);
+
 -- the wall: a closed month
 select public.close_payroll_period('2004-01-01', null);
+select throws_like(
+  $$ select public.save_holiday_range('2004-01-30', '2004-02-02', 'Х', 'причина') $$,
+  '%is closed%', 'a range that touches a closed period is refused whole'
+);
 select throws_like(
   $$ select public.save_holiday('2004-01-15', 'Х', 'причина') $$,
   '%is closed%', 'no holiday in a closed period'

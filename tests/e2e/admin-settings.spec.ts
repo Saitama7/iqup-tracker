@@ -168,13 +168,13 @@ test('holiday: add, a past date asks for a reason, delete with confirm', async (
     .getByRole('button', { name: 'Добавить', exact: true })
     .click()
   const add = page.getByRole('dialog', { name: 'Новый праздник' })
-  await add.getByLabel('Дата').fill('01.10.2026')
+  await add.getByLabel('Первый день').fill('01.10.2026')
   await add.getByLabel('Название').fill('Тестовый день')
   await add.getByRole('button', { name: 'Добавить' }).click()
   // И81 (#94): a past day needs a reason
   await expect(add.getByRole('alert')).toHaveText('Укажите причину')
 
-  await add.getByLabel('Дата').fill(f.holidayRu)
+  await add.getByLabel('Первый день').fill(f.holidayRu)
   await add.getByRole('button', { name: 'Добавить' }).click()
   await expect(add).toBeHidden()
   const holidays = page.getByRole('list', { name: 'Праздники' })

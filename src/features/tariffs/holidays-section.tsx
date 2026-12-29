@@ -11,9 +11,9 @@ import { TODAY_KEY } from '@/features/lessons/api'
 import { ADMIN_LESSONS_KEY } from '@/features/schedule/api'
 import { parseDateRu } from '@/lib/time'
 import { cn } from '@/lib/utils'
-import { holidayForm, settingsQuery } from './api'
+import { HOLIDAY_RANGE_MAX, holidayForm, settingsQuery } from './api'
 import { deleteHolidays, holidayLessons, lessonsWord, saveHoliday } from './edit-api'
-import type { HolidayItem } from './model'
+import { daysBetween, type HolidayItem } from './model'
 import { cardClass, ErrorText, Field, inputClass, SmallDialog, SubmitButton } from './parts'
 
 function useInvalidate() {
@@ -141,19 +141,32 @@ function AddHolidayDialog({
 }) {
   const invalidate = useInvalidate()
   const dayId = useId()
+  const dayToId = useId()
   const nameId = useId()
   const reasonId = useId()
   const [day, setDay] = useState('')
+  const [dayTo, setDayTo] = useState('')
   const [name, setName] = useState('')
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
   const iso = parseDateRu(day)
   const past = iso !== null && iso < today
+  // «Последний день» пуст — один день; кривой или слишком длинный промежуток — без предпросмотра
+  const isoTo = dayTo.trim() === '' ? iso : parseDateRu(dayTo)
+  const range = iso !== null && isoTo !== null ? daysBetween(iso, isoTo) : []
+  const days = range.length <= HOLIDAY_RANGE_MAX ? range : []
+  const many = days.length > 1
 
   const preview = useQuery({
-    queryKey: ['holiday-lessons', iso],
-    queryFn: () => holidayLessons(iso ?? ''),
-    enabled: open && iso !== null,
+    queryKey: ['holiday-lessons', iso, isoTo],
+    queryFn: async () => {
+      const all = await Promise.all(days.map(holidayLessons))
+      return all.reduce(
+        (sum, r) => ({ planned: sum.planned + r.planned, held: sum.held + r.held }),
+        { planned: 0, held: 0 },
+      )
+    },
+    enabled: open && days.length > 0,
     staleTime: 0,
   })
 
@@ -163,6 +176,7 @@ function AddHolidayDialog({
       await invalidate()
       toast.success(`Праздник добавлен · отменено ${lessonsWord(cancelled)}`)
       setDay('')
+      setDayTo('')
       setName('')
       setReason('')
       onOpenChange(false)
@@ -174,7 +188,7 @@ function AddHolidayDialog({
 
   function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    const parsed = holidayForm(today).safeParse({ day, name, reason })
+    const parsed = holidayForm(today).safeParse({ day, dayTo, name, reason })
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Проверьте поля формы')
       return
@@ -191,7 +205,7 @@ function AddHolidayDialog({
         onOpenChange(o)
       }}
       title="Новый праздник"
-      description="В этот день занятия не создаются."
+      description="В эти дни занятия не создаются."
     >
       <form
         onSubmit={onSubmit}
@@ -199,7 +213,7 @@ function AddHolidayDialog({
         aria-label="Новый праздник"
         className="flex flex-col gap-3.5"
       >
-        <Field id={dayId} label="Дата">
+        <Field id={dayId} label="Первый день">
           <DateInput
             id={dayId}
             className={inputClass}
@@ -209,6 +223,21 @@ function AddHolidayDialog({
               setError(null)
             }}
           />
+        </Field>
+        <Field id={dayToId} label="Последний день">
+          <DateInput
+            id={dayToId}
+            className={inputClass}
+            value={dayTo}
+            min={iso}
+            onChange={(v) => {
+              setDayTo(v)
+              setError(null)
+            }}
+          />
+          <p className="text-xs font-bold text-ink-muted">
+            для каникул; если праздник на один день — оставьте пустым
+          </p>
         </Field>
         <Field id={nameId} label="Название">
           <input
@@ -234,11 +263,12 @@ function AddHolidayDialog({
           />
         )}
         <p className={hintClass}>
-          Запланированные занятия этого дня будут отменены (праздник), проведённые останутся
+          Запланированные занятия {many ? 'этих дней' : 'этого дня'} будут отменены (праздник),
+          проведённые останутся
         </p>
         {preview.data && (
           <p role="status" className="text-sm font-bold">
-            Будут отменены {lessonsWord(preview.data.planned)}
+            {many && `${days.length} дн. · `}Будут отменены {lessonsWord(preview.data.planned)}
             {preview.data.held > 0 && ` · Проведённые (${preview.data.held}) останутся`}
           </p>
         )}

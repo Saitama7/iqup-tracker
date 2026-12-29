@@ -1957,6 +1957,10 @@ export type Database = {
         }[]
       }
       save_holiday: { Args: { p_day: string; p_name: string; p_reason?: string }; Returns: number }
+      save_holiday_range: {
+        Args: { p_from: string; p_name: string; p_reason?: string; p_to: string }
+        Returns: number
+      }
       server_now: { Args: Record<PropertyKey, never>; Returns: string }
       set_afterschool_plan: {
         Args: {

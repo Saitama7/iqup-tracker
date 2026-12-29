@@ -106,6 +106,7 @@ describe('holidayForm', () => {
   it('accepts today and later, trims the name', () => {
     expect(form.parse({ day: '11.10.2026', name: ' День учителя ' })).toEqual({
       day: '2026-10-11',
+      dayTo: '2026-10-11',
       name: 'День учителя',
       reason: null,
     })
@@ -117,10 +118,26 @@ describe('holidayForm', () => {
     )
     expect(form.parse({ day: '10.10.2026', name: 'X', reason: ' забыли ' })).toEqual({
       day: '2026-10-10',
+      dayTo: '2026-10-10',
       name: 'X',
       reason: 'забыли',
     })
     expect(form.parse({ day: '12.10.2026', name: 'X' }).reason).toBeNull()
+  })
+
+  it('a range: the last day is not before the first, at most 62 days (И98)', () => {
+    expect(form.parse({ day: '26.12.2026', dayTo: '10.01.2027', name: 'Каникулы' })).toEqual({
+      day: '2026-12-26',
+      dayTo: '2027-01-10',
+      name: 'Каникулы',
+      reason: null,
+    })
+    const message = (dayTo: string) =>
+      form.safeParse({ day: '26.12.2026', dayTo, name: 'X' }).error?.issues[0]?.message
+    expect(message('25.12.2026')).toBe('Последний день — не раньше первого')
+    expect(message('абв')).toBe('Дата в формате ДД.ММ.ГГГГ')
+    expect(message('26.02.2027')).toBe('Не больше 62 дней за раз')
+    expect(message('25.02.2027')).toBeUndefined()
   })
 
   it('rejects an empty name', () => {
