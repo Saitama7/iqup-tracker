@@ -317,6 +317,13 @@ export interface HolidayItem {
 const nextDay = (iso: string) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 
+/** Every day from `from` to `to` inclusive (ISO); empty when `to` is before `from`. */
+export function daysBetween(from: string, to: string): string[] {
+  const out: string[] = []
+  for (let d = from; d <= to; d = nextDay(d)) out.push(d)
+  return out
+}
+
 function rangeLabel(first: string, last: string): string {
   const a = parts(first)
   if (first === last) return `${a.day} ${MONTHS_GEN[a.month]} · ${WEEKDAYS_SHORT[a.dow]}`

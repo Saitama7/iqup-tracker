@@ -25,6 +25,9 @@ export function editErrorMessage(error: { code?: string; message?: string }): st
   if (error.code === '23514') {
     if (m.includes('reason is required')) return 'Укажите причину'
     if (m.includes('reason is too long')) return 'Причина — не длиннее 500 символов'
+    if (m.includes('holiday range')) {
+      return 'Проверьте даты: последний день не раньше первого, не больше 62 дней за раз'
+    }
     if (m.includes('is closed')) {
       return 'Месяц закрыт — сначала откройте период на «Расчёт ЗП»'
     }
@@ -102,14 +105,16 @@ export async function holidayLessons(day: string): Promise<HolidayImpact> {
   return impactSchema.parse(data[0] ?? { planned: 0, restored: 0, held: 0, locked: 0 })
 }
 
-/** Returns the number of lessons cancelled. */
+/** One day (`dayTo` = `day`) or a range (И98). Returns the number of lessons cancelled. */
 export async function saveHoliday(input: {
   day: string
+  dayTo: string
   name: string
   reason: string | null
 }): Promise<number> {
-  const { data, error } = await supabase.rpc('save_holiday', {
-    p_day: input.day,
+  const { data, error } = await supabase.rpc('save_holiday_range', {
+    p_from: input.day,
+    p_to: input.dayTo,
     p_name: input.name,
     p_reason: input.reason ?? undefined,
   })

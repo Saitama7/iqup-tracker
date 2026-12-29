@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { supabase } from '@/lib/supabase/client'
 import { formatDayMonth, parseDateRu } from '@/lib/time'
 import { GROUP_TYPES, tariffFor, type GroupType } from './current'
-import type { PlanMinDate, SettingsSource, Tariff } from './model'
+import { daysBetween, type PlanMinDate, type SettingsSource, type Tariff } from './model'
 
 const groupTypeSchema = z.enum(GROUP_TYPES as [GroupType, ...GroupType[]])
 
@@ -114,12 +114,16 @@ export type PlanTariffsInput = z.output<ReturnType<typeof planTariffsForm>>
 
 /**
  * «+ Добавить» праздник: a past day is allowed (#94) but needs a reason for the journal;
- * today or later does not.
+ * today or later does not. «Последний день» (И98) — пусто для одного дня, иначе каникулы
+ * промежутком, не длиннее HOLIDAY_RANGE_MAX дней.
  */
+export const HOLIDAY_RANGE_MAX = 62
+
 export const holidayForm = (today: string) =>
   z
     .object({
       day: dateField,
+      dayTo: z.string().trim().default(''),
       name: z.string().trim().min(1, 'Введите название').max(100, 'Слишком длинное название'),
       reason: z.string().trim().max(500, 'Причина — не длиннее 500 символов').default(''),
     })
@@ -127,8 +131,29 @@ export const holidayForm = (today: string) =>
       if (v.day < today && v.reason === '') {
         ctx.addIssue({ code: 'custom', path: ['reason'], message: 'Укажите причину' })
       }
+      if (v.dayTo === '') return
+      const to = parseDateRu(v.dayTo)
+      if (!to) {
+        ctx.addIssue({ code: 'custom', path: ['dayTo'], message: 'Дата в формате ДД.ММ.ГГГГ' })
+      } else if (to < v.day) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dayTo'],
+          message: 'Последний день — не раньше первого',
+        })
+      } else if (daysBetween(v.day, to).length > HOLIDAY_RANGE_MAX) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dayTo'],
+          message: `Не больше ${HOLIDAY_RANGE_MAX} дней за раз`,
+        })
+      }
     })
-    .transform((v) => ({ ...v, reason: v.reason === '' ? null : v.reason }))
+    .transform((v) => ({
+      ...v,
+      dayTo: (v.dayTo === '' ? null : parseDateRu(v.dayTo)) ?? v.day,
+      reason: v.reason === '' ? null : v.reason,
+    }))
 
 export type HolidayInput = z.output<ReturnType<typeof holidayForm>>
 
