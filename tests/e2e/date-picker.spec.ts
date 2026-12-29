@@ -234,7 +234,7 @@ test('телефон: тап по полю — шторка, «Закрыть» 
     .click()
   const add = page.getByRole('dialog', { name: 'Новый праздник' })
   // by id: under the open sheet the holiday dialog is aria-hidden, out of role queries
-  const fieldId = await add.getByLabel('Дата').getAttribute('id')
+  const fieldId = await add.getByLabel('Первый день').getAttribute('id')
   const field = page.locator(`[id="${fieldId ?? ''}"]`)
   const picker = page.getByRole('dialog', { name: 'Выберите дату' })
   const focused = () => field.evaluate((el) => el === document.activeElement)
@@ -285,11 +285,12 @@ test('десктоп: клик в соседнее поле при открыт�
     .getByRole('button', { name: 'Добавить', exact: true })
     .click()
   const add = page.getByRole('form', { name: 'Новый праздник' })
-  const date = add.getByLabel('Дата')
+  // the last date field: «Название» is right below it (И98 added «Последний день»)
+  const date = add.getByLabel('Последний день')
   const name = add.getByLabel('Название')
   const picker = page.getByRole('dialog', { name: 'Выберите дату' })
 
-  await add.getByRole('button', { name: 'Открыть календарь' }).click()
+  await add.getByRole('button', { name: 'Открыть календарь' }).last().click()
   await expect(picker).toBeVisible()
   // the popover covers the left of the field below — click its uncovered right end
   const box = await name.boundingBox()
@@ -303,7 +304,7 @@ test('десктоп: клик в соседнее поле при открыт�
   await expect(name).toBeFocused()
 
   // a click into the date field itself closes the popover too, the caret stays there
-  await add.getByRole('button', { name: 'Открыть календарь' }).click()
+  await add.getByRole('button', { name: 'Открыть календарь' }).last().click()
   await expect(picker).toBeVisible()
   await date.click()
   await expect(picker).toBeHidden()
